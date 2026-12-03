@@ -135,3 +135,41 @@
   font-size: 0.85rem;
   color: #ed4956;
 }
+
+.add-post_source {
+  display: flex;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: var(--color-bg);
+  transition: border-color 0.2s ease;
+}
+
+.add-post_source:focus-within {
+  border-color: var(--color-primary);
+}
+
+.form .add-post_source input {
+  flex: 1;
+  min-width: 0;
+  border: none;
+  border-radius: 0;
+}
+
+.form .add-post_upload {
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  border-left: 1px solid var(--color-border);
+  background-color: var(--color-border);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: opacity 0.2s ease;
+}
+
+.form .add-post_upload:hover {
+  opacity: 0.8;
+}

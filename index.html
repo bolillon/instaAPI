@@ -145,7 +145,9 @@
                 <strong class="profile_stats_following">180</strong> seguidos
               </li>
             </ul>
-            <p class="profile_bio"> Naranjoso amante de las siestas y el atun 😸</p>
+            <p class="profile_bio">
+              Naranjoso amante de las siestas y el atun 😸
+            </p>
           </div>
         </div>
 
@@ -338,13 +340,7 @@
             <button class="popup_close">X</button>
             <div class="popup_content">
               <form action="#" class="form" id="add-post-form">
-                <label for="add-post-file">Subir desde tu computadora</label>
-                <input
-                  type="file"
-                  class="form_name"
-                  id="add-post-file"
-                  accept="image/*"
-                />
+                <label for="add-post-url">Imagen</label>
 
                 <div class="add-post_preview" id="add-post-preview">
                   <span class="add-post_preview_placeholder"
@@ -352,15 +348,23 @@
                   >
                 </div>
 
-                <label for="add-post-url"
-                  >O pega una ruta / URL de imagen</label
-                >
-                <input
-                  type="text"
-                  class="form_name"
-                  id="add-post-url"
-                  placeholder="./images/mi-foto.jpg"
-                />
+                <div class="add-post_source">
+                  <input
+                    type="text"
+                    class="form_name"
+                    id="add-post-url"
+                    placeholder="Pega una ruta / URL o sube un archivo"
+                  />
+                  <label class="add-post_upload" for="add-post-file"
+                    >Subir</label
+                  >
+                  <input
+                    type="file"
+                    id="add-post-file"
+                    accept="image/*"
+                    hidden
+                  />
+                </div>
 
                 <label for="add-post-caption">Descripción</label>
                 <input
@@ -368,6 +372,7 @@
                   class="form_name"
                   id="add-post-caption"
                   placeholder="Escribe algo sobre esta foto"
+                  maxlength="100"
                 />
 
                 <p class="form_error" aria-live="polite"></p>
