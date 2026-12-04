@@ -296,13 +296,24 @@ editForm.addEventListener("submit", async (e) => {
 
   editError.textContent = "";
 
-  const data = { username, bio };
-  if (pendingAvatar) {
+    const current = userInfo.getUserInfo();
+  const data = {};
+
+  if (username !== current.username) data.username = username;
+  if (bio !== current.bio) data.bio = bio;
+
+  if (pendingAvatar && pendingAvatar !== current.avatar) {
     if (!(await canLoadImage(pendingAvatar))) {
       editError.textContent = "No se pudo cargar esa imagen. Revisa la URL.";
       return;
     }
     data.avatar = pendingAvatar;
+  }
+
+  // Si no cambió nada, no se llama a la API
+  if (Object.keys(data).length === 0) {
+    popupEdit.close();
+    return;
   }
 
   try {

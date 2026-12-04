@@ -1,39 +1,47 @@
 export default class FormValidator {
   constructor(form) {
-    // El formulario que vamos a vigilar
     this._form = form;
-
-    // Los campos de texto del formulario (ignoramos el de archivo)
     this._inputs = [...form.querySelectorAll("input:not([type=file])")];
-
-    // El botón de enviar y el párrafo donde sale el error
     this._submit = form.querySelector(".form_button");
     this._error = form.querySelector(".form_error");
   }
 
-  // ¿Todos los campos cumplen sus reglas?
   _isValid() {
     return this._inputs.every((input) => input.validity.valid);
   }
 
-  // Enciende el botón si todo está bien, lo apaga si no
   _toggleButton() {
     this._submit.disabled = !this._isValid();
   }
 
-  // Muestra el mensaje del primer campo que esté mal
-  _showError() {
-    const invalid = this._inputs.find((input) => !input.validity.valid);
-    this._error.textContent = invalid ? invalid.validationMessage : "";
+  // Nombre del campo, tomado de su <label>
+  _getLabel(input) {
+    const label = this._form.querySelector(`label[for="${input.id}"]`);
+    return label ? label.textContent.trim() : "Este campo";
   }
 
-  // Limpia el error y revisa el botón (se usa al abrir o cerrar el popup)
+  // Mensaje en español según el tipo de error
+  _getMessage(input) {
+    const name = this._getLabel(input);
+    const { validity } = input;
+
+    if (validity.valueMissing) return `${name}: este campo es obligatorio.`;
+    if (validity.tooShort) return `${name}: escribe al menos ${input.minLength} caracteres.`;
+    if (validity.tooLong) return `${name}: máximo ${input.maxLength} caracteres.`;
+    if (validity.typeMismatch) return `${name}: el valor no es válido.`;
+    return `${name}: el valor no es válido.`;
+  }
+
+  _showError() {
+    const invalid = this._inputs.find((input) => !input.validity.valid);
+    this._error.textContent = invalid ? this._getMessage(invalid) : "";
+  }
+
   resetValidation() {
     this._error.textContent = "";
     this._toggleButton();
   }
 
-  // Empieza a vigilar: cada vez que escribes, revisa
   enableValidation() {
     this._inputs.forEach((input) => {
       input.addEventListener("input", () => {
