@@ -258,6 +258,24 @@
                   required
                   maxlength="150"
                 />
+                <label for="edit-avatar-url">Foto de perfil</label>
+                <div class="add-post_source">
+                  <input
+                    type="text"
+                    class="form_name"
+                    id="edit-avatar-url"
+                    placeholder="Pega una URL o sube un archivo"
+                  />
+                  <label class="add-post_upload" for="edit-avatar-file"
+                    >Subir</label
+                  >
+                  <input
+                    type="file"
+                    id="edit-avatar-file"
+                    accept="image/*"
+                    hidden
+                  />
+                </div>
                 <p class="form_error" aria-live="polite"></p>
                 <button type="submit" class="form_button">
                   Guardar cambios

@@ -12,6 +12,7 @@ const userInfo = new UserInfo({
   usernameSelector: ".profile_username_text",
   bioSelector: ".profile_bio",
   postCountSelector: ".profile_stats_posts",
+  avatarSelector: ".profile_avatar",
 });
 
 // --- Utilidades ---------------------------------------------------------
@@ -222,6 +223,48 @@ const editUsernameInput = document.querySelector("#edit-username");
 const editBioInput = document.querySelector("#edit-bio");
 const editSubmit = editForm.querySelector(".form_button");
 const editError = editForm.querySelector(".form_error");
+const editAvatarUrlInput = document.querySelector("#edit-avatar-url");
+const editAvatarFileInput = document.querySelector("#edit-avatar-file");
+const AVATAR_PLACEHOLDER = "Pega una URL o sube un archivo";
+let pendingAvatar = "";
+
+function resetAvatarFields() {
+  pendingAvatar = "";
+  editAvatarUrlInput.value = "";
+  editAvatarFileInput.value = "";
+  editAvatarUrlInput.placeholder = AVATAR_PLACEHOLDER;
+}
+
+// Comprueba que la imagen realmente carga antes de guardarla
+function canLoadImage(src) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = src;
+  });
+}
+
+editAvatarFileInput.addEventListener("change", async () => {
+  const file = editAvatarFileInput.files[0];
+  if (!file) return;
+  try {
+    pendingAvatar = await fileToDataUrl(file, 300);
+    editAvatarUrlInput.value = "";
+    editAvatarUrlInput.placeholder = `Archivo: ${file.name}`;
+    editError.textContent = "";
+  } catch (err) {
+    console.error(err);
+    editError.textContent = "No se pudo leer esa imagen.";
+  }
+});
+
+editAvatarUrlInput.addEventListener("input", () => {
+  pendingAvatar = editAvatarUrlInput.value.trim();
+  editAvatarFileInput.value = "";
+  editAvatarUrlInput.placeholder = AVATAR_PLACEHOLDER;
+});
+
 const editValidator = new FormValidator(editForm);
 editValidator.enableValidation();
 
@@ -229,7 +272,7 @@ editValidator.enableValidation();
 const popupEdit = new Popup("#popup-edit", {
   onClose: () => {
     editError.textContent = "";
-    editValidator.resetValidation();
+    resetAvatarFields();
   },
 });
 
@@ -237,7 +280,7 @@ profileEditButton.addEventListener("click", () => {
   const { username, bio } = userInfo.getUserInfo();
   editUsernameInput.value = username;
   editBioInput.value = bio;
-  editValidator.resetValidation();
+  resetAvatarFields();
   popupEdit.open();
 });
 
@@ -252,9 +295,19 @@ editForm.addEventListener("submit", async (e) => {
   }
 
   editError.textContent = "";
+
+  const data = { username, bio };
+  if (pendingAvatar) {
+    if (!(await canLoadImage(pendingAvatar))) {
+      editError.textContent = "No se pudo cargar esa imagen. Revisa la URL.";
+      return;
+    }
+    data.avatar = pendingAvatar;
+  }
+
   try {
     const updated = await withLoading(editSubmit, "Guardando...", () =>
-      api.updateUserInfo({ username, bio })
+      api.updateUserInfo(data)
     );
     userInfo.setUserInfo(updated);
     popupEdit.close();
